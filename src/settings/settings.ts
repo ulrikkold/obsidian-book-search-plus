@@ -41,6 +41,8 @@ export interface BookSearchPluginSettings {
   enableCoverImageEdgeCurl: boolean;
   coverImagePath: string;
   askForLocale: boolean;
+  askForStatus: boolean; // show a reading status dropdown in the search dialog
+  statusOptions: string; // comma-separated reading statuses offered in that dropdown
   /** Set once the user confirms every device has moved its key to Keychain. Once true, legacy plaintext fields are stripped on every save and the migration modal stops offering to migrate. */
   legacySecretsRemoved: boolean;
 }
@@ -64,6 +66,8 @@ export const DEFAULT_SETTINGS: BookSearchPluginSettings = {
   enableCoverImageEdgeCurl: true,
   coverImagePath: '',
   askForLocale: true,
+  askForStatus: false,
+  statusOptions: 'To read, Reading, Read',
   legacySecretsRemoved: false,
 };
 
@@ -285,6 +289,29 @@ export class BookSearchSettingTab extends PluginSettingTab {
           this.plugin.settings.askForLocale = value;
           await this.plugin.saveSettings();
         }),
+      );
+
+    new Setting(containerEl)
+      .setName('Ask for reading status')
+      .setDesc('Show a status dropdown in the search dialog. The chosen status fills {{status}} in the template.')
+      .addToggle(toggle =>
+        toggle.setValue(this.plugin.settings.askForStatus).onChange(async value => {
+          this.plugin.settings.askForStatus = value;
+          await this.plugin.saveSettings();
+        }),
+      );
+
+    new Setting(containerEl)
+      .setName('Reading statuses')
+      .setDesc('The statuses to choose from, separated by commas. The first one is preselected.')
+      .addText(text =>
+        text
+          .setPlaceholder(DEFAULT_SETTINGS.statusOptions)
+          .setValue(this.plugin.settings.statusOptions)
+          .onChange(async value => {
+            this.plugin.settings.statusOptions = value;
+            await this.plugin.saveSettings();
+          }),
       );
 
     coverImageEdgeCurlToggleSetting = new Setting(containerEl)

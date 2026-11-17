@@ -132,6 +132,8 @@ function makeSettings(overrides: Partial<BookSearchPluginSettings>): BookSearchP
     enableCoverImageEdgeCurl: true,
     coverImagePath: '',
     askForLocale: true,
+    askForStatus: false,
+    statusOptions: 'To read, Reading, Read',
     legacySecretsRemoved: false,
     ...overrides,
   };

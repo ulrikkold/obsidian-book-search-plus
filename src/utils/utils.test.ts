@@ -105,6 +105,15 @@ describe('util.js', () => {
     });
   });
 
+  describe('reading status', () => {
+    it('{{status}} renders the chosen status, and nothing when none was chosen', () => {
+      expect(utils.replaceVariableSyntax({ ...book, status: 'To read' }, 'status: "{{status}}"')).toBe(
+        'status: "To read"',
+      );
+      expect(utils.replaceVariableSyntax(book, 'status: "{{status}}"')).toBe('status: ""');
+    });
+  });
+
   describe('replaceVariableSyntax modifiers', () => {
     const multiBook = {
       ...book,

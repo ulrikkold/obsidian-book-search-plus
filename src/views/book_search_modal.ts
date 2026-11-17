@@ -5,6 +5,7 @@ import { DEFAULT_SETTINGS } from '@settings/settings';
 import { ServiceProvider } from '@src/constants';
 import BookSearchPlugin from '@src/main';
 import languages from '@utils/languages';
+import { applyStatus, parseStatusOptions } from '@utils/status';
 import { ButtonComponent, Modal, moment, Notice, Setting, TextComponent } from 'obsidian';
 import { buildRateLimitNoticeFragment } from './rate_limit_notice';
 
@@ -16,6 +17,8 @@ export class BookSearchModal extends Modal {
   private serviceProvider: BaseBooksApiImpl;
   private options: { locale: string };
   private googleApiKey?: string;
+  // The reading status picked in the dialog; empty when the dropdown isn't shown.
+  private status = '';
 
   constructor(
     private plugin: BookSearchPlugin,
@@ -48,6 +51,7 @@ export class BookSearchModal extends Modal {
     try {
       const searchResults = await this.serviceProvider.getByQuery(this.query, this.options);
       if (!searchResults?.length) return void new Notice(`No results found for "${this.query}"`);
+      applyStatus(searchResults, this.status);
       this.callback(null, searchResults);
     } catch (err) {
       const status = (err as { status?: number }).status;
@@ -68,6 +72,7 @@ export class BookSearchModal extends Modal {
     contentEl.createEl('h2', { text: 'Search book' });
     if (this.plugin.settings.serviceProvider === ServiceProvider.google && this.plugin.settings.askForLocale)
       this.renderSelectLocale();
+    if (this.plugin.settings.askForStatus) this.renderSelectStatus();
     contentEl.createDiv({ cls: 'book-search-plugin__search-modal--input' }, el => {
       const textComponent = new TextComponent(el)
         .setValue(this.query)
@@ -102,6 +107,16 @@ export class BookSearchModal extends Modal {
       dropdown
         .setValue(this.options.locale === DEFAULT_SETTINGS.localePreference ? defaultLocale : this.options.locale)
         .onChange(locale => (this.options.locale = locale));
+    });
+  }
+
+  renderSelectStatus() {
+    const statuses = parseStatusOptions(this.plugin.settings.statusOptions);
+    if (!statuses.length) return;
+    this.status = statuses[0];
+    new Setting(this.contentEl).setName('Status').addDropdown(dropdown => {
+      for (const status of statuses) dropdown.addOption(status, status);
+      dropdown.setValue(this.status).onChange(status => (this.status = status));
     });
   }
 

@@ -127,6 +127,10 @@ You can set the template file location. There is an example template at the bott
 You can set up the services that you use to search for books. Only Google and Naver(네이버) are available now.
 To use Naver Book Search, clientId and clientSecret are required. I will explain how to get clientId and clientSecret from Naver on my blog.
 
+### Reading status
+
+Turn on **Ask for reading status** to get a status dropdown in the search dialog. The chosen status fills `{{status}}` in your template, and the `status` property when you use the default frontmatter. **Reading statuses** is the list to choose from, separated by commas (default: `To read, Reading, Read`); the first one is preselected. Quote the variable in YAML, e.g. `status: "{{status}}"`.
+
 ### Cover Image Edge Curl
 
 By default, the Google Books API adds a "page curl" effect to image thumbnails. Disabling this toggle will remove this effect from the cover images.
@@ -155,7 +159,7 @@ total: {{totalPage}}
 isbn: {{isbn10}} {{isbn13}}
 cover: {{coverUrl}}
 localCover: {{localCoverImage}}
-status: unread
+status: "{{status}}"
 created: {{DATE:YYYY-MM-DD HH:mm:ss}}
 updated: {{DATE:YYYY-MM-DD HH:mm:ss}}
 ---
@@ -234,6 +238,7 @@ For array fields like `authors` and `categories`, see [Authors as separate entri
 | publishDate     | The year the book was published.                                                                                                                   |
 | isbn10          | ISBN10                                                                                                                                             |
 | isbn13          | ISBN13                                                                                                                                             |
+| status          | The reading status chosen in the search dialog. Requires "Ask for reading status"; empty otherwise.                                               |
 
 <br>
 
